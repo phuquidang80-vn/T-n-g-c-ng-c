@@ -1,0 +1,218 @@
+--[[
+    Script Name: Sut Lucky Block Brainrot (Anti-Teleport Back Fix)
+    Optimized for Delta Executor Mobile - Ultra Mini & No Rubberband
+    [FIXED] Đảm bảo hiển thị trên mọi phiên bản Delta Mobile mới nhất
+--]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Tìm vị trí lưu trữ UI an toàn nhất cho Delta Mobile
+local GetGui = game:GetService("CoreGui") or LocalPlayer:WaitForChild("PlayerGui")
+
+if GetGui:FindFirstChild("MiniBrainrotMenu") then
+    GetGui.MiniBrainrotMenu:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MiniBrainrotMenu"
+ScreenGui.Parent = GetGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.BackgroundTransparency = 0.2
+MainFrame.Position = UDim2.new(0.05, 0, 0.3, 0)
+MainFrame.Size = UDim2.new(0, 110, 0, 115)
+MainFrame.Active = true
+
+-- Khắc phục lỗi Draggable cũ của Roblox dễ làm đứng script trên điện thoại
+local UserInputService = game:GetService("UserInputService")
+local dragging, dragInput, dragStart, startPos
+local function update(input)
+    local delta = input.Position - dragStart
+    MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+MainFrame.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then update(input) end
+end)
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 8)
+UICorner.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Parent = MainFrame
+Title.BackgroundColor3 = Color3.fromRGB(230, 126, 34)
+Title.Size = UDim2.new(1, 0, 0, 22)
+Title.Font = Enum.Font.SourceSansBold
+Title.Text = "SÚT LKB FIX"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 12
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 8)
+TitleCorner.Parent = Title
+
+local FlyBtn = Instance.new("TextButton")
+FlyBtn.Name = "FlyBtn"
+FlyBtn.Parent = MainFrame
+FlyBtn.BackgroundColor3 = Color3.fromRGB(231, 76, 60)
+FlyBtn.Position = UDim2.new(0.1, 0, 0.28, 0)
+FlyBtn.Size = UDim2.new(0.8, 0, 0, 28)
+FlyBtn.Font = Enum.Font.SourceSansBold
+FlyBtn.Text = "FLY: OFF"
+FlyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlyBtn.TextSize = 13
+
+local FlyCorner = Instance.new("UICorner")
+FlyCorner.CornerRadius = UDim.new(0, 6)
+FlyCorner.Parent = FlyBtn
+
+local SpeedLabel = Instance.new("TextLabel")
+SpeedLabel.Parent = MainFrame
+SpeedLabel.BackgroundTransparency = 1
+SpeedLabel.Position = UDim2.new(0.1, 0, 0.62, 0)
+SpeedLabel.Size = UDim2.new(0.4, 0, 0, 25)
+SpeedLabel.Font = Enum.Font.SourceSans
+SpeedLabel.Text = "Spd:"
+SpeedLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+SpeedLabel.TextSize = 12
+SpeedLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local SpeedInput = Instance.new("TextBox")
+SpeedInput.Parent = MainFrame
+SpeedInput.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+SpeedInput.Position = UDim2.new(0.5, 0, 0.62, 0)
+SpeedInput.Size = UDim2.new(0.4, 0, 0, 25)
+SpeedInput.Font = Enum.Font.SourceSansBold
+SpeedInput.Text = "45"
+SpeedInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpeedInput.TextSize = 12
+
+local SpeedCorner = Instance.new("UICorner")
+SpeedCorner.CornerRadius = UDim.new(0, 4)
+SpeedCorner.Parent = SpeedInput
+
+local MiniBtn = Instance.new("TextButton")
+MiniBtn.Parent = ScreenGui
+MiniBtn.Size = UDim2.new(0, 35, 0, 35)
+MiniBtn.Position = UDim2.new(0.02, 0, 0.3, 0)
+MiniBtn.BackgroundColor3 = Color3.fromRGB(230, 126, 34)
+MiniBtn.Text = "LKB"
+MiniBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MiniBtn.Font = Enum.Font.SourceSansBold
+MiniBtn.TextSize = 11
+MiniBtn.Visible = false
+
+local MiniCorner = Instance.new("UICorner")
+MiniCorner.CornerRadius = UDim.new(1, 0)
+MiniCorner.Parent = MiniBtn
+
+Title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        MainFrame.Visible = false
+        MiniBtn.Visible = true
+    end
+end)
+
+MiniBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = true
+    MiniBtn.Visible = false
+end)
+
+-- HỆ THỐNG FLY CHỐNG BỊ KÉO VỀ (ANTI-RUBBERBAND)
+local flying = false
+local speed = 45
+local bVelo, bGyro
+
+local function getTarget()
+    local char = LocalPlayer.Character
+    if char then
+        if char:FindFirstChildOfClass("Humanoid") and char:FindFirstChildOfClass("Humanoid").SeatPart then
+            return char:FindFirstChildOfClass("Humanoid").SeatPart.AssemblyRootPart
+        end
+        return char:FindFirstChild("HumanoidRootPart")
+    end
+    return nil
+end
+
+local function startFly()
+    local target = getTarget()
+    if not target then return end
+    
+    bVelo = Instance.new("BodyVelocity")
+    bVelo.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+    bVelo.Velocity = Vector3.new(0, 0, 0)
+    bVelo.Parent = target
+    
+    bGyro = Instance.new("BodyGyro")
+    bGyro.MaxTorque = Vector3.new(1e5, 1e5, 1e5)
+    bGyro.CFrame = target.CFrame
+    bGyro.Parent = target
+
+    flying = true
+    
+    task.spawn(function()
+        while flying and task.wait() do
+            local char = LocalPlayer.Character
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            local cam = workspace.CurrentCamera
+            
+            if hum and target and bVelo and bGyro then
+                local moveDir = hum.MoveDirection
+                bGyro.CFrame = cam.CFrame
+                
+                if moveDir.Magnitude > 0 then
+                    -- Bay theo hướng Joystick kết hợp góc nhìn Camera
+                    bVelo.Velocity = moveDir * speed
+                else
+                    -- Giữ lơ lửng chống trôi, chống server quét vị trí dị thường
+                    bVelo.Velocity = Vector3.new(0, 0.05, 0) 
+                end
+            end
+        end
+    end)
+end
+
+local function stopFly()
+    flying = false
+    if bVelo then bVelo:Destroy() bVelo = nil end
+    if bGyro then bGyro:Destroy() bGyro = nil end
+    local target = getTarget()
+    if target then target.Velocity = Vector3.new(0, 0, 0) end
+end
+
+FlyBtn.MouseButton1Click:Connect(function()
+    if not flying then
+        FlyBtn.Text = "FLY: ON"
+        FlyBtn.BackgroundColor3 = Color3.fromRGB(46, 204, 113)
+        startFly()
+    else
+        FlyBtn.Text = "FLY: OFF"
+        FlyBtn.BackgroundColor3 = Color3.fromRGB(231, 76, 60)
+        stopFly()
+    end
+end)
+
+SpeedInput.FocusLost:Connect(function()
+    local num = tonumber(SpeedInput.Text)
+    if num then speed = num else SpeedInput.Text = tostring(speed) end
+end)
