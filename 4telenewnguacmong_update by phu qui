@@ -1,0 +1,72 @@
+-- [[ PHU QUY BRAINROT - PRO MINI MENU ]] --
+
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = game:GetService("Players").LocalPlayer
+
+local function CreateUI()
+    if CoreGui:FindFirstChild("PQ_ProMenu") then CoreGui.PQ_ProMenu:Destroy() end
+
+    local ScreenGui = Instance.new("ScreenGui", CoreGui)
+    ScreenGui.Name = "PQ_ProMenu"
+    ScreenGui.ResetOnSpawn = false
+
+    -- Khung Menu chính
+    local MainFrame = Instance.new("Frame", ScreenGui)
+    MainFrame.Size = UDim2.new(0, 120, 0, 150)
+    MainFrame.Position = UDim2.new(0.1, 0, 0.3, 0)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    MainFrame.BackgroundTransparency = 0.2
+    MainFrame.Active = true
+    MainFrame.Draggable = true -- Tính năng di chuyển toàn menu
+    Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
+    Instance.new("UIStroke", MainFrame).Color = Color3.fromRGB(0, 120, 255)
+
+    -- Nút Ẩn/Hiện hình tròn (P)
+    local RoundBtn = Instance.new("TextButton", ScreenGui)
+    RoundBtn.Size = UDim2.new(0, 40, 0, 40); RoundBtn.Position = UDim2.new(0.02, 0, 0.2, 0)
+    RoundBtn.BackgroundColor3 = Color3.fromRGB(0,0,0); RoundBtn.Text = "P"; RoundBtn.TextColor3 = Color3.fromRGB(0, 120, 255)
+    RoundBtn.Visible = false; RoundBtn.Active = true; RoundBtn.Draggable = true
+    Instance.new("UICorner", RoundBtn).CornerRadius = UDim.new(1, 0)
+    Instance.new("UIStroke", RoundBtn).Color = Color3.fromRGB(0, 120, 255)
+
+    -- Hàm tạo nút "Xịn"
+    local function CreateButton(name, pos, color, callback)
+        local btn = Instance.new("TextButton", MainFrame)
+        btn.Size = UDim2.new(0.9, 0, 0, 30); btn.Position = pos
+        btn.BackgroundColor3 = color; btn.Text = name; btn.TextColor3 = Color3.new(1,1,1)
+        btn.Font = Enum.Font.SourceSansBold; btn.TextSize = 14
+        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+        btn.MouseButton1Click:Connect(callback)
+    end
+
+    -- 4 Nút Teleport
+    CreateButton("DreamWall", UDim2.new(0.05, 0, 0.05, 0), Color3.fromRGB(0, 120, 255), function()
+        local w = workspace:FindFirstChild("DreamWall")
+        if w then LocalPlayer.Character.HumanoidRootPart.CFrame = w:GetPivot() * CFrame.new(0,0,-6) end
+    end)
+
+    CreateButton("Korblox", UDim2.new(0.05, 0, 0.27, 0), Color3.fromRGB(0, 150, 50), function()
+        local t = workspace:FindFirstChild("Monster_13", true)
+        if t then LocalPlayer.Character.HumanoidRootPart.CFrame = t:GetPivot() end
+    end)
+
+    CreateButton("Ác Mộng", UDim2.new(0.05, 0, 0.49, 0), Color3.fromRGB(150, 0, 0), function()
+        local t = workspace:FindFirstChild("Base_12", true)
+        if t then LocalPlayer.Character.HumanoidRootPart.CFrame = t:GetPivot() end
+    end)
+
+    CreateButton("Tuyệt Vọng", UDim2.new(0.05, 0, 0.71, 0), Color3.fromRGB(80, 0, 150), function()
+        local t = workspace:FindFirstChild("Base_11", true)
+        if t then LocalPlayer.Character.HumanoidRootPart.CFrame = t:GetPivot() end
+    end)
+
+    -- Nút thu nhỏ
+    local HideBtn = Instance.new("TextButton", MainFrame)
+    HideBtn.Size = UDim2.new(0, 20, 0, 20); HideBtn.Position = UDim2.new(0.8, 0, -0.15, 0)
+    HideBtn.Text = "–"; HideBtn.BackgroundTransparency = 1; HideBtn.TextColor3 = Color3.new(1,1,1)
+    HideBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false; RoundBtn.Visible = true end)
+    RoundBtn.MouseButton1Click:Connect(function() MainFrame.Visible = true; RoundBtn.Visible = false end)
+end
+
+CreateUI()
